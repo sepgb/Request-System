@@ -2159,7 +2159,7 @@ body:has(.hero) {
   min-height: 34px;
 }
 
-.admin-sidebar>* {
+.admin-sidebar > * {
   flex-shrink: 0;
 }
 
@@ -7151,12 +7151,17 @@ html[data-theme="light"] .doc-type-checkbox input[type="checkbox"]:checked {
 }
 
 .schedule-page {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 32px;
+  --schedule-gutter: max(32px, calc((100% - 1200px) / 2));
+  padding: 32px 0;
   box-sizing: border-box;
   container-type: inline-size;
   container-name: schedule;
+}
+
+.schedule-toolbar,
+.schedule-day {
+  padding-left: var(--schedule-gutter);
+  padding-right: var(--schedule-gutter);
 }
 
 .schedule-toolbar {
@@ -7221,45 +7226,18 @@ html[data-theme="light"] .doc-type-checkbox input[type="checkbox"]:checked {
   animation-delay: calc(var(--i, 0) * 50ms);
 }
 
-.schedule-day+.schedule-day {
+.schedule-day + .schedule-day {
   margin-top: 24px;
   border-top: 1px solid rgba(208, 212, 218, 0.08);
 }
 
 .schedule-day-head {
   display: grid;
-  grid-template-columns: 48px 1fr auto;
+  grid-template-columns: 1fr auto;
   align-items: center;
   gap: 16px;
   padding: 20px 0;
   border-bottom: 1px solid rgba(208, 212, 218, 0.08);
-}
-
-.schedule-leaf {
-  width: 48px;
-  height: 48px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  border-radius: 12px;
-  background: #191c21;
-  border: 1px solid rgba(208, 212, 218, 0.08);
-}
-
-.schedule-leaf-month {
-  color: #777f8a;
-  font-size: 12px;
-  line-height: 16px;
-}
-
-.schedule-leaf-day {
-  color: #d0d4da;
-  font-size: 20px;
-  line-height: 24px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
 }
 
 .schedule-day-title {
@@ -7509,7 +7487,6 @@ html[data-theme="light"] .doc-type-checkbox input[type="checkbox"]:checked {
     opacity: 0;
     transform: translateY(8px);
   }
-
   to {
     opacity: 1;
     transform: none;
@@ -7522,8 +7499,7 @@ html[data-theme="light"] .doc-type-checkbox input[type="checkbox"]:checked {
   }
 }
 
-@container schedule (max-width: 960px) {
-
+@container schedule (max-width: 1024px) {
   .schedule-table th:nth-child(3),
   .schedule-table td:nth-child(3) {
     display: none;
@@ -7550,9 +7526,9 @@ html[data-theme="light"] .doc-type-checkbox input[type="checkbox"]:checked {
   }
 }
 
-@container schedule (max-width: 720px) {
+@container schedule (max-width: 784px) {
   .schedule-day-head {
-    grid-template-columns: 48px 1fr;
+    grid-template-columns: 1fr;
   }
 
   .schedule-progress {
@@ -7577,7 +7553,7 @@ html[data-theme="light"] .doc-type-checkbox input[type="checkbox"]:checked {
   }
 }
 
-@container schedule (max-width: 560px) {
+@container schedule (max-width: 624px) {
   .schedule-day-head {
     padding: 16px 0;
   }
@@ -7590,12 +7566,12 @@ html[data-theme="light"] .doc-type-checkbox input[type="checkbox"]:checked {
 
 @media (max-width: 900px) {
   .schedule-page {
-    padding: 24px 16px;
+    --schedule-gutter: 16px;
+    padding: 24px 0;
   }
 }
 
 html[data-theme="light"] .schedule-day-date,
-html[data-theme="light"] .schedule-leaf-day,
 html[data-theme="light"] .schedule-name,
 html[data-theme="light"] .schedule-state,
 html[data-theme="light"] .schedule-day-flag {
@@ -7612,7 +7588,6 @@ html[data-theme="light"] .schedule-tab.is-active .schedule-tab-count {
   color: #525252;
 }
 
-html[data-theme="light"] .schedule-leaf-month,
 html[data-theme="light"] .schedule-table th,
 html[data-theme="light"] .schedule-sub,
 html[data-theme="light"] .schedule-ref-inline,
@@ -7637,7 +7612,7 @@ html[data-theme="light"] .schedule-tab.is-active {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
-html[data-theme="light"] .schedule-day+.schedule-day {
+html[data-theme="light"] .schedule-day + .schedule-day {
   border-top-color: rgba(23, 23, 23, 0.08);
 }
 
@@ -7645,11 +7620,6 @@ html[data-theme="light"] .schedule-day-head,
 html[data-theme="light"] .schedule-table th,
 html[data-theme="light"] .schedule-table td {
   border-bottom-color: rgba(23, 23, 23, 0.08);
-}
-
-html[data-theme="light"] .schedule-leaf {
-  background: #f4f4f5;
-  border-color: rgba(23, 23, 23, 0.08);
 }
 
 html[data-theme="light"] .schedule-bar {

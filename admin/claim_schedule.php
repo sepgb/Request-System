@@ -58,11 +58,6 @@ function scheduleDayTag(string $date, string $today, string $tomorrow): ?array
     if ($date === $tomorrow) return ['Tomorrow', 'schedule-tag-soon'];
     return null;
 }
-
-function schedulePlural(int $n, string $word): string
-{
-    return $n . ' ' . $word . ($n === 1 ? '' : 's');
-}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -125,19 +120,13 @@ function schedulePlural(int $n, string $word): string
                             ?>
                             <section class="schedule-day" style="--i: <?php echo min($dayIndex, 5); ?>">
                                 <header class="schedule-day-head">
-                                    <div class="schedule-leaf" aria-hidden="true">
-                                        <span class="schedule-leaf-month"><?php echo $dayDate->format('M'); ?></span>
-                                        <span class="schedule-leaf-day"><?php echo $dayDate->format('j'); ?></span>
-                                    </div>
-
                                     <div class="schedule-day-title">
                                         <h2 class="schedule-day-date"><?php echo $dayDate->format('l, F j, Y'); ?></h2>
-                                        <p class="schedule-day-meta">
-                                            <?php if ($tag): ?>
-                                                <span class="schedule-day-flag <?php echo $tag[1]; ?>"><?php echo $tag[0]; ?></span> &middot;
-                                            <?php endif; ?>
-                                            <?php echo schedulePlural($g['total'], 'request'); ?>
-                                        </p>
+                                        <?php if ($tag): ?>
+                                            <p class="schedule-day-meta">
+                                                <span class="schedule-day-flag <?php echo $tag[1]; ?>"><?php echo $tag[0]; ?></span>
+                                            </p>
+                                        <?php endif; ?>
                                     </div>
 
                                     <div class="schedule-progress">
@@ -165,9 +154,7 @@ function schedulePlural(int $n, string $word): string
                                             $stateClass = $isReady ? 'is-ready' : ($isLate ? 'is-late' : 'is-wait');
                                             $docSubParts = array_filter(
                                                 [$r['year_level'], $r['semester']],
-                                                function ($v) {
-                                                    return $v !== null && $v !== '';
-                                                }
+                                                function ($v) { return $v !== null && $v !== ''; }
                                             );
                                             $docInlineParts = array_merge([$r['document_type']], $docSubParts);
                                             ?>
