@@ -97,8 +97,6 @@ function schedulePlural(int $n, string $word): string
                 <div class="schedule-page">
 
                     <div class="schedule-toolbar">
-                        <h1 class="schedule-title">Claim Schedule</h1>
-
                         <nav class="schedule-tabs" aria-label="Schedule view">
                             <a href="claim_schedule.php" class="schedule-tab<?php echo $show === 'all' ? ' is-active' : ''; ?>">
                                 All scheduled
