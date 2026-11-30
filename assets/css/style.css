@@ -2159,7 +2159,7 @@ body:has(.hero) {
   min-height: 34px;
 }
 
-.admin-sidebar > * {
+.admin-sidebar>* {
   flex-shrink: 0;
 }
 
@@ -7226,12 +7226,16 @@ html[data-theme="light"] .doc-type-checkbox input[type="checkbox"]:checked {
   animation-delay: calc(var(--i, 0) * 50ms);
 }
 
-.schedule-day + .schedule-day {
+.schedule-day+.schedule-day {
   margin-top: 24px;
   border-top: 1px solid rgba(208, 212, 218, 0.08);
 }
 
 .schedule-day-head {
+  position: sticky;
+  top: 61px;
+  z-index: 5;
+  background: #08090b;
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
@@ -7404,6 +7408,7 @@ html[data-theme="light"] .doc-type-checkbox input[type="checkbox"]:checked {
   color: #9aa1ab;
   font-size: 12px;
   line-height: 16px;
+  white-space: normal;
 }
 
 .schedule-ref-inline {
@@ -7487,6 +7492,7 @@ html[data-theme="light"] .doc-type-checkbox input[type="checkbox"]:checked {
     opacity: 0;
     transform: translateY(8px);
   }
+
   to {
     opacity: 1;
     transform: none;
@@ -7500,6 +7506,7 @@ html[data-theme="light"] .doc-type-checkbox input[type="checkbox"]:checked {
 }
 
 @container schedule (max-width: 1024px) {
+
   .schedule-table th:nth-child(3),
   .schedule-table td:nth-child(3) {
     display: none;
@@ -7527,13 +7534,6 @@ html[data-theme="light"] .doc-type-checkbox input[type="checkbox"]:checked {
 }
 
 @container schedule (max-width: 784px) {
-  .schedule-day-head {
-    grid-template-columns: 1fr;
-  }
-
-  .schedule-progress {
-    grid-column: 1 / -1;
-  }
 
   .schedule-table th:nth-child(2),
   .schedule-table td:nth-child(2) {
@@ -7556,6 +7556,10 @@ html[data-theme="light"] .doc-type-checkbox input[type="checkbox"]:checked {
 @container schedule (max-width: 624px) {
   .schedule-day-head {
     padding: 16px 0;
+  }
+
+  .schedule-bar {
+    display: none;
   }
 
   .schedule-table th,
@@ -7612,8 +7616,12 @@ html[data-theme="light"] .schedule-tab.is-active {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
-html[data-theme="light"] .schedule-day + .schedule-day {
+html[data-theme="light"] .schedule-day+.schedule-day {
   border-top-color: rgba(23, 23, 23, 0.08);
+}
+
+html[data-theme="light"] .schedule-day-head {
+  background: #f3f5fa;
 }
 
 html[data-theme="light"] .schedule-day-head,
