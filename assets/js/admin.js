@@ -358,6 +358,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
+  function announceRemoval(state, entry) {
+    document.dispatchEvent(new CustomEvent('requestremoval', {
+      detail: { state: state, kind: entry.kind, id: entry.id, row: entry.row }
+    }));
+  }
+
   function scheduleRemoval(kind, id) {
     if (pendingRemovals[id]) return;
     const row = document.getElementById('row-' + id);
@@ -369,6 +375,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     hideRow(row);
     adjustCounts(kind, -1);
+    announceRemoval('hidden', entry);
 
     entry.timer = setTimeout(function () { commitRemoval(entry, false); }, UNDO_WINDOW_MS);
 
@@ -391,6 +398,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     showRow(entry.row);
     adjustCounts(entry.kind, 1);
+    announceRemoval('restored', entry);
     showToast('success', (entry.row.dataset.reference || 'Request') + ' restored');
   }
 
@@ -403,6 +411,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function rollback(message) {
       showRow(entry.row);
       adjustCounts(entry.kind, 1);
+      announceRemoval('restored', entry);
       alert(message);
     }
 
@@ -459,6 +468,17 @@ document.addEventListener('DOMContentLoaded', function () {
     if (e.key === 'Escape' && claimModalOverlay && !claimModalOverlay.hidden) {
       closeClaimModal();
     }
+  });
+
+  document.addEventListener('click', function (e) {
+    const scheduleClaimBtn = e.target.closest('.schedule-claim');
+    if (!scheduleClaimBtn) return;
+    openClaimModal(
+      scheduleClaimBtn.dataset.id,
+      scheduleClaimBtn.dataset.reference,
+      scheduleClaimBtn.dataset.name,
+      scheduleClaimBtn
+    );
   });
 
   const tableBody = document.querySelector('.admin-table tbody');

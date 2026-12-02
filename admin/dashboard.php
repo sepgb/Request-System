@@ -484,6 +484,11 @@ $initialStatusFilter = $filterStatus;
       <div class="request-details-header">
         <span class="request-details-eyebrow">Request Details</span>
         <h3 id="requestDetailsTitle"></h3>
+        <button type="button" class="request-details-x" id="requestDetailsClose" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
       </div>
 
       <div class="request-details-list">
@@ -525,11 +530,6 @@ $initialStatusFilter = $filterStatus;
         </div>
       </div>
 
-      <div class="modal-actions">
-        <button type="button" class="btn-modal btn-modal-cancel" id="requestDetailsClose">Cancel</button>
-        <button type="button" class="btn-modal btn-modal-confirm" id="rdMarkClaimed" hidden>Mark as Claimed</button>
-        <button type="button" class="btn-modal btn-modal-danger" id="rdDelete" hidden>Delete Request</button>
-      </div>
     </div>
   </div>
 

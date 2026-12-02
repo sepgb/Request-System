@@ -95,7 +95,7 @@ function scheduleDayTag(string $date, string $today, string $tomorrow): ?array
                         <nav class="schedule-tabs" aria-label="Schedule view">
                             <a href="claim_schedule.php" class="schedule-tab<?php echo $show === 'all' ? ' is-active' : ''; ?>">
                                 All scheduled
-                                <span class="schedule-tab-count"><?php echo $countAll; ?></span>
+                                <span class="schedule-tab-count" id="scheduleCountAll"><?php echo $countAll; ?></span>
                             </a>
                             <a href="claim_schedule.php?show=not-ready" class="schedule-tab<?php echo $show === 'not-ready' ? ' is-active' : ''; ?>">
                                 Not ready
@@ -118,7 +118,7 @@ function scheduleDayTag(string $date, string $today, string $tomorrow): ?array
                             $tag = scheduleDayTag($date, $today, $tomorrow);
                             $pct = $g['total'] > 0 ? (int)round($g['ready'] / $g['total'] * 100) : 0;
                             ?>
-                            <section class="schedule-day" style="--i: <?php echo min($dayIndex, 5); ?>">
+                            <section class="schedule-day" data-total="<?php echo (int)$g['total']; ?>" data-ready="<?php echo (int)$g['ready']; ?>" style="--i: <?php echo min($dayIndex, 5); ?>">
                                 <header class="schedule-day-head">
                                     <div class="schedule-day-title">
                                         <h2 class="schedule-day-date"><?php echo $dayDate->format('l, F j, Y'); ?></h2>
@@ -154,11 +154,13 @@ function scheduleDayTag(string $date, string $today, string $tomorrow): ?array
                                             $stateClass = $isReady ? 'is-ready' : ($isLate ? 'is-late' : 'is-wait');
                                             $docSubParts = array_filter(
                                                 [$r['year_level'], $r['semester']],
-                                                function ($v) { return $v !== null && $v !== ''; }
+                                                function ($v) {
+                                                    return $v !== null && $v !== '';
+                                                }
                                             );
                                             $docInlineParts = array_merge([$r['document_type']], $docSubParts);
                                             ?>
-                                            <tr>
+                                            <tr id="row-<?php echo (int)$r['id']; ?>" data-reference="<?php echo htmlspecialchars($r['reference_no'], ENT_QUOTES, 'UTF-8'); ?>">
                                                 <td>
                                                     <div class="schedule-person">
                                                         <span class="schedule-name" title="<?php echo htmlspecialchars($r['full_name'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($r['full_name']); ?></span>
@@ -181,13 +183,28 @@ function scheduleDayTag(string $date, string $today, string $tomorrow): ?array
                                                     <a class="schedule-ref" href="dashboard.php?q=<?php echo urlencode($r['reference_no']); ?>"><?php echo htmlspecialchars($r['reference_no']); ?></a>
                                                 </td>
                                                 <td>
-                                                    <span class="schedule-state <?php echo $stateClass; ?>">
-                                                        <span class="schedule-dot" aria-hidden="true"></span>
-                                                        <?php echo htmlspecialchars($r['request_status']); ?>
-                                                        <?php if ($isLate): ?>
-                                                            <span class="schedule-late"><?php echo $date === $today ? 'Due today' : 'Overdue'; ?></span>
+                                                    <div class="schedule-status-cell">
+                                                        <span class="schedule-state <?php echo $stateClass; ?>">
+                                                            <span class="schedule-dot" aria-hidden="true"></span>
+                                                            <?php echo htmlspecialchars($r['request_status']); ?>
+                                                            <?php if ($isLate): ?>
+                                                                <span class="schedule-late"><?php echo $date === $today ? 'Due today' : 'Overdue'; ?></span>
+                                                            <?php endif; ?>
+                                                        </span>
+                                                        <?php if ($isReady): ?>
+                                                            <button type="button" class="schedule-claim"
+                                                                data-id="<?php echo (int)$r['id']; ?>"
+                                                                data-reference="<?php echo htmlspecialchars($r['reference_no'], ENT_QUOTES, 'UTF-8'); ?>"
+                                                                data-name="<?php echo htmlspecialchars($r['full_name'], ENT_QUOTES, 'UTF-8'); ?>"
+                                                                title="Mark as claimed"
+                                                                aria-label="Mark <?php echo htmlspecialchars($r['reference_no'], ENT_QUOTES, 'UTF-8'); ?> as claimed">
+                                                                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                                                    <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6" />
+                                                                    <path d="M8.5 12.3l2.4 2.4 4.6-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                                                                </svg>
+                                                            </button>
                                                         <?php endif; ?>
-                                                    </span>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         <?php endforeach; ?>
@@ -196,10 +213,22 @@ function scheduleDayTag(string $date, string $today, string $tomorrow): ?array
                             </section>
                             <?php $dayIndex++; ?>
                         <?php endforeach; ?>
+                        <p class="schedule-empty" id="scheduleEmpty" hidden>No requests are scheduled yet</p>
                     <?php endif; ?>
 
                 </div>
             </main>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="claimModalOverlay" hidden>
+        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="claimModalTitle">
+            <h3 id="claimModalTitle">Mark as claimed?</h3>
+            <p id="claimModalText">This will permanently delete the request from the system.</p>
+            <div class="modal-actions">
+                <button type="button" class="btn-modal btn-modal-cancel" id="claimModalCancel">Cancel</button>
+                <button type="button" class="btn-modal btn-modal-confirm" id="claimModalConfirm">Yes, mark claimed</button>
+            </div>
         </div>
     </div>
 
@@ -336,6 +365,49 @@ function scheduleDayTag(string $date, string $today, string $tomorrow): ?array
             });
         })();
     </script>
+
+    <script>
+        (function() {
+            var days = document.querySelectorAll('.schedule-day');
+            var allCount = document.getElementById('scheduleCountAll');
+            var empty = document.getElementById('scheduleEmpty');
+            if (!days.length) return;
+
+            function refresh() {
+                var visible = 0;
+                days.forEach(function(day) {
+                    var total = parseInt(day.dataset.total, 10);
+                    var ready = parseInt(day.dataset.ready, 10);
+                    var text = day.querySelector('.schedule-progress-text');
+                    var fill = day.querySelector('.schedule-bar-fill');
+                    if (text) text.textContent = ready + ' of ' + total + ' ready';
+                    if (fill) fill.style.width = (total > 0 ? Math.round(ready / total * 100) : 0) + '%';
+                    day.hidden = total <= 0;
+                    day.removeAttribute('data-first');
+                    if (!day.hidden) {
+                        if (visible === 0) day.setAttribute('data-first', '');
+                        visible++;
+                    }
+                });
+                if (empty) empty.hidden = visible !== 0;
+            }
+
+            document.addEventListener('requestremoval', function(e) {
+                var detail = e.detail;
+                if (detail.kind !== 'claim') return;
+                var day = detail.row.closest('.schedule-day');
+                if (!day) return;
+                var delta = detail.state === 'hidden' ? -1 : 1;
+                day.dataset.total = String(parseInt(day.dataset.total, 10) + delta);
+                day.dataset.ready = String(parseInt(day.dataset.ready, 10) + delta);
+                if (allCount) allCount.textContent = String(parseInt(allCount.textContent, 10) + delta);
+                refresh();
+            });
+
+            refresh();
+        })();
+    </script>
+
 </body>
 
 </html>
