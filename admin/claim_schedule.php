@@ -167,7 +167,11 @@ function scheduleDayTag(string $date, string $today, string $tomorrow): ?array
                                                         <span class="schedule-sub"><?php echo htmlspecialchars($r['student_number']); ?></span>
                                                         <span class="schedule-inline">
                                                             <span class="schedule-doc-inline"><?php echo htmlspecialchars(implode(' · ', $docInlineParts)); ?></span>
-                                                            <a class="schedule-ref-inline" href="dashboard.php?q=<?php echo urlencode($r['reference_no']); ?>"><?php echo htmlspecialchars($r['reference_no']); ?></a>
+                                                            <?php if ($isReady): ?>
+                                                                <span class="schedule-ref-inline"><?php echo htmlspecialchars($r['reference_no']); ?></span>
+                                                            <?php else: ?>
+                                                                <a class="schedule-ref-inline" href="dashboard.php?q=<?php echo urlencode($r['reference_no']); ?>"><?php echo htmlspecialchars($r['reference_no']); ?></a>
+                                                            <?php endif; ?>
                                                         </span>
                                                     </div>
                                                 </td>
@@ -180,7 +184,11 @@ function scheduleDayTag(string $date, string $today, string $tomorrow): ?array
                                                     </div>
                                                 </td>
                                                 <td>
-                                                    <a class="schedule-ref" href="dashboard.php?q=<?php echo urlencode($r['reference_no']); ?>"><?php echo htmlspecialchars($r['reference_no']); ?></a>
+                                                    <?php if ($isReady): ?>
+                                                        <span class="schedule-ref"><?php echo htmlspecialchars($r['reference_no']); ?></span>
+                                                    <?php else: ?>
+                                                        <a class="schedule-ref" href="dashboard.php?q=<?php echo urlencode($r['reference_no']); ?>"><?php echo htmlspecialchars($r['reference_no']); ?></a>
+                                                    <?php endif; ?>
                                                 </td>
                                                 <td>
                                                     <div class="schedule-status-cell">

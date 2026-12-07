@@ -291,6 +291,9 @@ document.addEventListener('DOMContentLoaded', function () {
               if (newStatus === 'Rejected') {
                 bumpStat(sidebarCountRejected, 1);
               }
+              if (newStatus === 'Ready for Pickup') {
+                moveToSchedule(id, prevStatus, select);
+              }
             }
           } else {
             alert(json.message || 'Could not update status.');
@@ -348,14 +351,58 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function adjustCounts(kind, delta) {
-    bumpStat(statTotal, delta);
-    bumpStat(sidebarCountAll, delta);
     if (kind === 'claim') {
       bumpStat(statReady, delta);
       bumpStat(sidebarCountReady, delta);
     } else {
+      bumpStat(statTotal, delta);
+      bumpStat(sidebarCountAll, delta);
       bumpStat(sidebarCountRejected, delta);
     }
+  }
+
+  function moveToSchedule(id, prevStatus, select) {
+    const row = document.getElementById('row-' + id);
+    if (!row) return;
+    const reference = row.dataset.reference || 'Request';
+
+    hideRow(row);
+    bumpStat(statTotal, -1);
+    bumpStat(sidebarCountAll, -1);
+
+    showToast('success', reference + ' is ready for pickup and moved to Claim Schedule', {
+      duration: UNDO_WINDOW_MS,
+      actionLabel: 'Undo',
+      onAction: function () {
+        select.disabled = true;
+        if (select._trigger) select._trigger.disabled = true;
+
+        fetch('quick_status.php', {
+          method: 'POST',
+          body: new URLSearchParams({ id: id, request_status: prevStatus, csrf_token: window.CSRF_TOKEN })
+        })
+          .then(function (res) { return res.json(); })
+          .then(function (json) {
+            if (json.success) {
+              select.value = prevStatus;
+              paintStatusSelect(select);
+              select.dataset.prevStatus = prevStatus;
+              showRow(row);
+              bumpStat(statTotal, 1);
+              bumpStat(sidebarCountAll, 1);
+            } else {
+              alert(json.message || 'Could not undo the status change.');
+            }
+            select.disabled = false;
+            if (select._trigger) select._trigger.disabled = false;
+          })
+          .catch(function () {
+            alert('Network error. Please try again.');
+            select.disabled = false;
+            if (select._trigger) select._trigger.disabled = false;
+          });
+      }
+    });
   }
 
   function announceRemoval(state, entry) {

@@ -5,7 +5,8 @@ $currentAdminPage = basename($_SERVER['PHP_SELF'] ?? '');
 
 $sidebarScopeIn = documentScopeInClause($conn);
 $sidebarTotal = (int)$conn->query(
-    'SELECT COUNT(*) AS c FROM requests' . ($sidebarScopeIn !== null ? " WHERE document_type IN ($sidebarScopeIn)" : '')
+    "SELECT COUNT(*) AS c FROM requests WHERE request_status <> 'Ready for Pickup'"
+        . ($sidebarScopeIn !== null ? " AND document_type IN ($sidebarScopeIn)" : '')
 )->fetch_assoc()['c'];
 $sidebarAllActive = $currentAdminPage === 'dashboard.php' && empty($isFiltering);
 ?>

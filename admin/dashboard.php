@@ -35,6 +35,7 @@ $where  = [];
 $params = [];
 $types  = '';
 
+$where[] = "request_status <> 'Ready for Pickup'";
 if ($scopeIn !== null) {
   $where[] = "document_type IN ($scopeIn)";
 }
@@ -177,7 +178,7 @@ $initialStatusFilter = $filterStatus;
           <div class="table-filters">
             <select name="status" id="filterStatus" aria-label="Filter by status">
               <option value="">All statuses</option>
-              <?php foreach ($validStatuses as $st): ?>
+              <?php foreach (array_diff($validStatuses, ['Ready for Pickup']) as $st): ?>
                 <option value="<?php echo htmlspecialchars($st, ENT_QUOTES, 'UTF-8'); ?>" <?php echo $filterStatus === $st ? ' selected' : ''; ?>>
                   <?php echo htmlspecialchars($st); ?>
                 </option>
