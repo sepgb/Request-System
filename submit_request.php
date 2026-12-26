@@ -6,10 +6,6 @@ require_once 'includes/functions.php';
 $pageTitle = 'Request Submitted';
 $basePath = '';
 
-/* =====================================================================
-   POST — validate, insert, then redirect.
-   The redirect is what stops a refresh from creating a second request.
-   ===================================================================== */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   $errors = [];
@@ -72,8 +68,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
   }
 
-  // Unique placeholder — reference_no is a UNIQUE column, so two students
-  // submitting at the same moment must not both insert 'PENDING'.
   $placeholder = 'TMP-' . uniqid();
 
   $stmt = $conn->prepare(
@@ -105,19 +99,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $update->execute();
   $update->close();
 
+  $_SESSION['own_requests'][] = $referenceNo;
+
   header('Location: submit_request.php?ref=' . urlencode($referenceNo)
     . '&sn=' . urlencode($student_number));
   exit;
 }
 
-/* =====================================================================
-   GET — read the saved request back and show the confirmation.
-   Refreshing this URL just re-reads the same row.
-   ===================================================================== */
 $ref = trim($_GET['ref'] ?? '');
 $sn  = trim($_GET['sn'] ?? '');
 
-if ($ref === '' || $sn === '') {
+if ($ref === '' || $sn === '' || !in_array($ref, $_SESSION['own_requests'] ?? [], true)) {
   header('Location: request.php');
   exit;
 }

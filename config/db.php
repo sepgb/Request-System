@@ -20,3 +20,11 @@ if ($conn->connect_error) {
 
 $conn->set_charset('utf8mb4');
 $conn->query("SET time_zone = '+08:00'");
+
+if (!defined('ADMIN_REG_KEY')) {
+    define('ADMIN_REG_KEY', 'REG-a956a114d515a209');
+}
+
+if (!defined('ADMIN_RECOVERY_KEY')) {
+    define('ADMIN_RECOVERY_KEY', 'REC-640ce2ab25244df7c803bce3');
+}

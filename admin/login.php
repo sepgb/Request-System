@@ -1,7 +1,4 @@
 <?php
-/*
-Registration key: URS-REGISTRAR-2026
-*/
 session_start();
 require_once '../config/db.php';
 require_once '../includes/functions.php';
@@ -19,6 +16,7 @@ $oldFullName = '';
 
 function startAdminSession(array $admin, mysqli $conn): void
 {
+  session_regenerate_id(true);
   $_SESSION['admin_id']       = $admin['id'];
   $_SESSION['admin_username'] = $admin['username'];
   $_SESSION['admin_name']     = $admin['full_name'];
@@ -51,17 +49,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
       $loginError = 'Your form session expired. Please try again.';
     }
-  }
-
-  // ---------------------------------------------------------------
-  // Log in
-  // ---------------------------------------------------------------
-  elseif ($formType === 'login') {
+  } elseif ($formType === 'login') {
     $username = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
 
+    $limitKey = rateKey('login', getClientIp());
+
     if ($username === '' || $password === '') {
       $loginError = 'Enter your username and password.';
+    } elseif (!checkRateLimit($conn, $limitKey)) {
+      $loginError = 'Too many attempts. Please wait a few minutes and try again.';
     } else {
       $stmt = $conn->prepare("SELECT id, username, password, full_name, photo, role FROM admin WHERE username = ?");
       $stmt->bind_param('s', $username);
@@ -77,14 +74,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       } else {
         $stmt->close();
       }
+      recordLookupAttempt($conn, $limitKey);
       $loginError = 'That username and password do not match an account.';
     }
-  }
-
-  // ---------------------------------------------------------------
-  // Create account
-  // ---------------------------------------------------------------
-  elseif ($formType === 'signup') {
+  } elseif ($formType === 'signup') {
     $activeTab = 'signup';
 
     $fullName = trim($_POST['full_name'] ?? '');
@@ -92,7 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['new_password'] ?? '';
     $confirm  = $_POST['confirm_password'] ?? '';
     $regKey   = trim($_POST['reg_key'] ?? '');
-    $adminRole = ($_POST['admin_role'] ?? 'full_admin') === 'document_admin' ? 'document_admin' : 'full_admin';
+    $limitKey = rateKey('signup', getClientIp());
 
     $oldFullName = $fullName;
     $oldUsername = $username;
@@ -105,7 +98,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $signupError = 'Password must be at least 8 characters.';
     } elseif ($password !== $confirm) {
       $signupError = 'The two passwords do not match.';
+    } elseif (!checkRateLimit($conn, $limitKey, 5, 15)) {
+      $signupError = 'Too many attempts. Please wait a few minutes and try again.';
     } elseif (!hash_equals(ADMIN_REG_KEY, $regKey)) {
+      recordLookupAttempt($conn, $limitKey);
       $signupError = 'That registration key is not valid. Ask the registrar for the current key.';
     } else {
       $check = $conn->prepare("SELECT id FROM admin WHERE username = ?");
@@ -118,6 +114,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $signupError = 'That username is already taken. Choose another one.';
       } else {
         $hash = password_hash($password, PASSWORD_DEFAULT);
+        $adminCount = (int)$conn->query("SELECT COUNT(*) AS c FROM admin")->fetch_assoc()['c'];
+        $adminRole = $adminCount === 0 ? 'full_admin' : 'document_admin';
         $ins  = $conn->prepare("INSERT INTO admin (username, password, full_name, role) VALUES (?, ?, ?, ?)");
         $ins->bind_param('ssss', $username, $hash, $fullName, $adminRole);
 
@@ -162,7 +160,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           <p>Document Request System &middot; Office of the Registrar</p>
         </div>
 
-        <!-- ---------------- Log in ---------------- -->
         <div class="auth-panel" id="panel-login" role="tabpanel" <?php echo $activeTab === 'signup' ? ' hidden' : ''; ?>>
           <?php if ($loginError): ?>
             <div class="alert alert-error auth-alert"><?php echo htmlspecialchars($loginError); ?></div>
@@ -198,7 +195,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
           </p>
         </div>
 
-        <!-- ---------------- Create account ---------------- -->
         <div class="auth-panel" id="panel-signup" role="tabpanel" <?php echo $activeTab === 'login' ? ' hidden' : ''; ?>>
           <?php if ($signupError): ?>
             <div class="alert alert-error auth-alert"><?php echo htmlspecialchars($signupError); ?></div>
@@ -235,22 +231,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
 
             <div class="form-group">
-              <label>Account Type</label>
-              <div class="role-toggle">
-                <label class="role-option">
-                  <input type="radio" name="admin_role" value="full_admin" checked>
-                  <span>Full Admin <small>Sees and manages every request</small></span>
-                </label>
-                <label class="role-option">
-                  <input type="radio" name="admin_role" value="document_admin">
-                  <span>Document Admin <small>Only sees requests for chosen document types</small></span>
-                </label>
-              </div>
-            </div>
-
-            <div class="form-group">
               <label for="reg_key">Registration key</label>
-              <input type="password" id="reg_key" name="reg_key" autocomplete="one-time-code" required> <span class="auth-hint">The registrar's office issues this key to authorised staff.</span>
+              <input type="password" id="reg_key" name="reg_key" autocomplete="one-time-code" required> <span class="auth-hint">The registrar's office issues this key to authorised staff. A Full Admin assigns your documents after you sign up.</span>
             </div>
 
             <button type="submit" class="btn btn-primary auth-submit">Create account</button>

@@ -13,28 +13,27 @@ $oldUsername = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username'] ?? '');
-    $regKey   = trim($_POST['reg_key'] ?? '');
+    $recoveryKey = trim($_POST['recovery_key'] ?? '');
     $password = $_POST['new_password'] ?? '';
     $confirm  = $_POST['confirm_password'] ?? '';
     $oldUsername = $username;
 
-    $clientIp = getClientIp();
+    $limitKey = rateKey('reset', getClientIp());
 
     if (!csrf_verify($_POST['csrf_token'] ?? null)) {
         $error = 'Your form session expired. Please try again.';
-    } elseif (!checkRateLimit($conn, $clientIp, 5, 15)) {
+    } elseif (!checkRateLimit($conn, $limitKey, 5, 15)) {
         $error = 'Too many attempts from this connection. Please wait a few minutes and try again.';
-    } elseif ($username === '' || $regKey === '' || $password === '' || $confirm === '') {
+    } elseif ($username === '' || $recoveryKey === '' || $password === '' || $confirm === '') {
         $error = 'Fill in every field.';
     } elseif (strlen($password) < 8) {
         $error = 'New password must be at least 8 characters.';
     } elseif ($password !== $confirm) {
         $error = 'The two passwords do not match.';
-    } elseif (!hash_equals(ADMIN_REG_KEY, $regKey)) {
-        $error = 'That registration key is not valid. Ask the registrar for the current key.';
+    } elseif (!hash_equals(ADMIN_RECOVERY_KEY, $recoveryKey)) {
+        recordLookupAttempt($conn, $limitKey);
+        $error = 'That recovery key is not valid. Ask the Full Admin.';
     } else {
-        recordLookupAttempt($conn, $clientIp);
-
         $stmt = $conn->prepare("SELECT id FROM admin WHERE username = ?");
         $stmt->bind_param('s', $username);
         $stmt->execute();
@@ -54,9 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         } else {
             $stmt->close();
-            // Same generic message whether the username exists or not,
-            // so this form can't be used to enumerate valid usernames.
-            $error = 'We could not reset that account. Check the username and registration key.';
+            $error = 'We could not reset that account. Check the username and recovery key.';
         }
     }
 }
@@ -92,9 +89,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
 
                     <div class="form-group">
-                        <label for="reg_key">Registration key</label>
-                        <input type="password" id="reg_key" name="reg_key" autocomplete="one-time-code" required>
-                        <span class="auth-hint">The registrar's office issues this key to authorised staff.</span>
+                        <label for="recovery_key">Recovery key</label>
+                        <input type="password" id="recovery_key" name="recovery_key" autocomplete="one-time-code" required>
+                        <span class="auth-hint">Only the Full Admin has this key.</span>
                     </div>
 
                     <div class="auth-row">

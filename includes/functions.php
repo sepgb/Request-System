@@ -68,13 +68,14 @@ function logAudit(mysqli $conn, array $request, string $action, ?string $oldStat
     $stmt->close();
 }
 
-if (!defined('ADMIN_REG_KEY')) {
-    define('ADMIN_REG_KEY', 'URS-REGISTRAR-2026');
-}
-
 function getClientIp(): string
 {
     return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+}
+
+function rateKey(string $scope, string $ip): string
+{
+    return substr(hash('sha256', $scope . '|' . $ip), 0, 45);
 }
 
 function checkRateLimit(mysqli $conn, string $ip, int $maxAttempts = 8, int $windowMinutes = 10): bool
