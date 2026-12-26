@@ -580,7 +580,7 @@ document.addEventListener('DOMContentLoaded', function () {
       rdMarkClaimed.hidden = status !== 'Ready for Pickup';
     }
     if (rdDelete) {
-      rdDelete.hidden = status !== 'Rejected';
+      rdDelete.hidden = status !== 'Rejected' && status !== 'Cancelled';
     }
 
     if (requestDetailsOverlay) requestDetailsOverlay.hidden = false;
@@ -678,7 +678,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (deleteModalText) {
       deleteModalText.textContent =
-        'Delete ' + reference + ' (' + fullName + ')? This will permanently delete the rejected request from the system.';
+        'Delete ' + reference + ' (' + fullName + ')? This will permanently delete the request from the system.';
     }
 
     if (deleteModalOverlay) {

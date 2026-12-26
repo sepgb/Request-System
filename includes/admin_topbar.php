@@ -72,6 +72,9 @@ function renderActivityItem(array $a): void
         echo '<p><strong>' . htmlspecialchars($a['performed_by_username'] ?? 'Admin') . '</strong>'
             . ' deleted <strong>' . htmlspecialchars($a['reference_no']) . '</strong>'
             . ' (' . htmlspecialchars($a['full_name']) . ')</p>';
+    } elseif ($a['action'] === 'edited' || $a['action'] === 'cancelled') {
+        echo '<p><strong>' . htmlspecialchars($a['full_name']) . '</strong>'
+            . ' ' . htmlspecialchars($a['action']) . ' <strong>' . htmlspecialchars($a['reference_no']) . '</strong></p>';
     } else {
         echo '<p><strong>' . htmlspecialchars($a['performed_by_username'] ?? 'Admin') . '</strong>'
             . ' changed <strong>' . htmlspecialchars($a['reference_no']) . '</strong>'

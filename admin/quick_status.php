@@ -17,14 +17,13 @@ if (!csrf_verify($_POST['csrf_token'] ?? null)) {
 
 $id             = (int)($_POST['id'] ?? 0);
 $request_status = trim($_POST['request_status'] ?? '');
-$validStatuses  = ['Pending', 'Processing', 'Ready for Pickup', 'Rejected', 'Cancelled'];
+$validStatuses  = ['Pending', 'Processing', 'Ready for Pickup', 'Rejected'];
 
 if ($id <= 0 || !in_array($request_status, $validStatuses, true)) {
     echo json_encode(['success' => false, 'message' => 'Invalid input.']);
     exit;
 }
 
-// Snapshot the row BEFORE changing it, so the audit log has the old status.
 $snap = $conn->prepare(
     "SELECT id, reference_no, student_number, full_name, document_type, request_status
        FROM requests WHERE id = ?"
@@ -36,6 +35,11 @@ $snap->close();
 
 if (!$before) {
     echo json_encode(['success' => false, 'message' => 'Request not found.']);
+    exit;
+}
+
+if ($before['request_status'] === 'Cancelled') {
+    echo json_encode(['success' => false, 'message' => 'This request was cancelled by the student.']);
     exit;
 }
 

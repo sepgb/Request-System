@@ -20,7 +20,7 @@ $filterDocument = trim($_GET['document'] ?? '');
 $filterPeriod   = trim($_GET['period'] ?? '');
 $page           = max(1, (int)($_GET['page'] ?? 1));
 
-$validStatuses = ['Pending', 'Processing', 'Ready for Pickup', 'Rejected'];
+$validStatuses = ['Pending', 'Processing', 'Ready for Pickup', 'Rejected', 'Cancelled'];
 if (!in_array($filterStatus, $validStatuses, true)) {
   $filterStatus = '';
 }
@@ -402,25 +402,31 @@ $initialStatusFilter = $filterStatus;
 
                   <td data-label="Status"
                     class="cell-status">
-                    <select
-                      class="status-select"
-                      data-id="<?php echo $r['id']; ?>"
-                      aria-label="Status for <?php echo htmlspecialchars($r['reference_no']); ?>">
-                      <?php foreach (
-                        ['Pending', 'Processing', 'Ready for Pickup', 'Rejected']
-                        as $s
-                      ): ?>
-                        <option
-                          value="<?php echo $s; ?>"
-                          <?php
-                          echo $r['request_status'] === $s
-                            ? 'selected'
-                            : '';
-                          ?>>
-                          <?php echo $s; ?>
-                        </option>
-                      <?php endforeach; ?>
-                    </select>
+                    <?php if ($r['request_status'] === 'Cancelled'): ?>
+                      <span class="status-select-trigger status-select-rejected">
+                        <span class="status-select-trigger-label">Cancelled</span>
+                      </span>
+                    <?php else: ?>
+                      <select
+                        class="status-select"
+                        data-id="<?php echo $r['id']; ?>"
+                        aria-label="Status for <?php echo htmlspecialchars($r['reference_no']); ?>">
+                        <?php foreach (
+                          ['Pending', 'Processing', 'Ready for Pickup', 'Rejected']
+                          as $s
+                        ): ?>
+                          <option
+                            value="<?php echo $s; ?>"
+                            <?php
+                            echo $r['request_status'] === $s
+                              ? 'selected'
+                              : '';
+                            ?>>
+                            <?php echo $s; ?>
+                          </option>
+                        <?php endforeach; ?>
+                      </select>
+                    <?php endif; ?>
                   </td>
                 </tr>
               <?php endwhile; ?>
@@ -472,7 +478,7 @@ $initialStatusFilter = $filterStatus;
   <div class="modal-overlay" id="deleteModalOverlay" hidden>
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
       <h3 id="deleteModalTitle">Delete request?</h3>
-      <p id="deleteModalText">This will permanently delete the rejected request from the system.</p>
+      <p id="deleteModalText">This will permanently delete the request from the system.</p>
       <div class="modal-actions">
         <button type="button" class="btn-modal btn-modal-cancel" id="deleteModalCancel">Cancel</button>
         <button type="button" class="btn-modal btn-modal-danger" id="deleteModalConfirm">Yes, delete</button>
@@ -529,6 +535,10 @@ $initialStatusFilter = $filterStatus;
           <span class="request-details-label">Status</span>
           <span class="request-details-value" id="rdStatus"></span>
         </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-modal btn-modal-danger" id="rdDelete" hidden>Delete request</button>
       </div>
 
     </div>
