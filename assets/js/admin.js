@@ -1471,3 +1471,30 @@ if (editProfileForm) {
     });
   }
 }
+
+(function () {
+  var root = document.documentElement;
+  var toggle = document.getElementById('themeToggle');
+  if (!toggle) return;
+
+  function reflect(theme) {
+    var isLight = theme === 'light';
+    toggle.setAttribute('aria-checked', isLight ? 'true' : 'false');
+    toggle.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+  }
+
+  reflect(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+
+  toggle.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    if (next === 'light') {
+      root.setAttribute('data-theme', 'light');
+    } else {
+      root.removeAttribute('data-theme');
+    }
+    try {
+      localStorage.setItem('urs_admin_theme', next);
+    } catch (e) { }
+    reflect(next);
+  });
+})();

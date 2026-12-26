@@ -38,7 +38,6 @@ svg {
   --form-glass-bg: rgba(244, 241, 234, 0.05);
   --field-bg: rgba(10, 15, 28, 0.35);
   --field-border: rgba(244, 241, 234, 0.18);
-
   --admin-blue-300: #5c7fd6;
   --admin-blue-400: #1a2a5c;
   --admin-blue-900: #0c1330;
@@ -123,12 +122,12 @@ body.page-leaving .main-content {
 .btn:focus-visible {
   outline: 2px solid var(--blue-300);
   outline-offset: 3px;
+}
 
-  .btn:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    transform: none !important;
-  }
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
 }
 
 .btn-primary {
@@ -251,14 +250,6 @@ body.page-leaving .main-content {
     width 0.35s cubic-bezier(0.65, 0.05, 0.36, 1),
     opacity 0.3s ease,
     transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.nav-indicator.no-anim {
-  transition: none !important;
-}
-
-.nav-indicator.no-anim {
-  transition: none !important;
 }
 
 .nav-indicator.no-anim {
@@ -807,7 +798,6 @@ body.reveal-ready .reveal.is-visible {
   color: var(--paper);
   margin: 0 0 24px;
   text-align: center;
-
 }
 
 .doc-list {
@@ -927,20 +917,6 @@ body:has(.hero) {
 }
 
 .form-section>h1 {
-  font-family: 'Newsreader', serif;
-  font-weight: 600;
-  font-size: clamp(1.7rem, 3vw, 2.2rem);
-  letter-spacing: -0.01em;
-  color: var(--paper);
-  margin: 0 0 10px;
-  text-align: center;
-}
-
-.form-section>.subtitle {
-  font-size: 0.98rem;
-  line-height: 1.6;
-  color: var(--paper-dim);
-  max-width: 60ch;
   text-align: center;
 }
 
@@ -954,163 +930,11 @@ body:has(.hero) {
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
 }
 
-.form-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px 24px;
-  margin-bottom: 20px;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 20px;
-}
-
-.form-grid .form-group {
-  margin-bottom: 0;
-}
-
-.form-group label {
-  font-family: 'Manrope', sans-serif;
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--paper-dim);
-  letter-spacing: 0.01em;
-}
-
-.form-group input[type="text"],
-.form-group input[type="number"],
-.form-group select,
-.form-group textarea {
-  font-family: 'Manrope', sans-serif;
-  font-size: 0.95rem;
-  color: var(--paper);
-  background: var(--field-bg);
-  border: 1px solid var(--field-border);
-  border-radius: 12px;
-  padding: 12px 14px;
-  outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  width: 100%;
-}
-
-.form-group input::placeholder,
-.form-group textarea::placeholder {
-  color: rgba(201, 198, 191, 0.5);
-}
-
-.form-group input:focus,
-.form-group select:focus,
-.form-group textarea:focus {
-  border-color: var(--gold-300);
-  box-shadow: 0 0 0 3px rgba(227, 197, 137, 0.16);
-}
-
-.form-group select {
-  appearance: none;
-  -webkit-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5.5 8L10 12.5L14.5 8' stroke='%23c9c6bf' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 14px center;
-  padding-right: 38px;
-}
-
-.form-group select option {
-  background: #141b30;
-  color: var(--paper);
-}
-
-.form-group textarea {
-  resize: vertical;
-  min-height: 96px;
-}
-
-.payment-box {
-  margin-top: 8px;
-  margin-bottom: 24px;
-  padding: 24px 26px;
-  border-radius: 18px;
-  background: rgba(209, 167, 92, 0.06);
-  border: 1px solid rgba(227, 197, 137, 0.28);
-}
-
-.payment-box h3 {
-  font-family: 'Manrope', sans-serif;
-  font-weight: 600;
-  font-size: 1.15rem;
-  color: var(--paper);
-  margin: 0 0 6px;
-}
-
-.payment-amount {
-  font-size: 0.95rem;
-  color: var(--paper-dim);
-  margin: 0 0 18px;
-}
-
-.payment-amount strong {
-  color: var(--gold-300);
-  font-size: 1.05rem;
-}
-
-.payment-details {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-
-.payment-qr-placeholder {
-  width: 96px;
-  height: 96px;
-  flex: 0 0 auto;
-  border-radius: 14px;
-  border: 1px dashed rgba(244, 241, 234, 0.32);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  font-size: 0.72rem;
-  line-height: 1.3;
-  color: var(--paper-dim);
-  background: rgba(244, 241, 234, 0.03);
-}
-
-.payment-info p {
-  font-size: 0.9rem;
-  color: var(--paper-dim);
-  margin: 0 0 6px;
-}
-
-.payment-info p strong {
-  color: var(--paper);
-}
-
-.form-note {
-  font-size: 0.85rem;
-  color: var(--paper-dim);
-  line-height: 1.55;
-  margin: 0 0 24px;
-}
-
-.payment-box .form-note {
-  margin: 14px 0 0;
-  font-style: italic;
-  opacity: 0.75;
-}
-
 #requestForm>.btn {
   width: 100%;
 }
 
 @media (max-width: 640px) {
-
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
-
   #requestForm {
     padding: 28px 22px 26px;
     border-radius: 20px;
@@ -1118,14 +942,6 @@ body:has(.hero) {
 
   .form-group select {
     font-size: 16px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-  .btn,
-  .site-nav a {
-    transition: none;
   }
 }
 
@@ -2449,7 +2265,6 @@ body:has(.hero) {
 }
 
 .topbar-tools {
-  align-items: center;
   justify-content: center;
 }
 
@@ -2759,7 +2574,6 @@ body:has(.hero) {
   transform: translateY(-50%);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M4.5 10.5l3.5 3.5 7.5-8' stroke='%239aa1ab' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-
 
 .admin-table {
   background: #111317;
@@ -3083,7 +2897,6 @@ select::picker-icon {
 .status-select-trigger.status-select-rejected::before {
   background: #e5484d;
 }
-
 
 .status-select-pending {
   background-color: rgba(227, 197, 137, 0.10);
@@ -3557,7 +3370,6 @@ select::picker-icon {
   justify-content: space-between;
   gap: 10px;
   padding: 14px 18px;
-  border-bottom: 1px solid #202329;
   color: #e8ebef;
   font-family: 'Manrope', sans-serif;
   font-size: 0.92rem;
@@ -3868,7 +3680,6 @@ select::picker-icon {
 }
 
 .profile-dropdown {
-
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
@@ -4450,7 +4261,6 @@ select::picker-icon {
   gap: 14px;
   padding: 20px;
   border-radius: 14px;
-  background: #111317;
   border: 1px solid #202329;
   overflow: hidden;
   transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
@@ -4509,22 +4319,18 @@ select::picker-icon {
 }
 
 .stat-card-pending:hover {
-  border-color: rgba(227, 197, 137, 0.4);
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
 }
 
 .stat-card-processing:hover {
-  border-color: rgba(157, 196, 255, 0.4);
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
 }
 
 .stat-card-ready:hover {
-  border-color: rgba(90, 199, 140, 0.4);
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
 }
 
 .stat-card-claimed:hover {
-  border-color: rgba(174, 185, 201, 0.4);
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
 }
 
@@ -5572,54 +5378,6 @@ body.admin-body::-webkit-scrollbar {
   }
 }
 
-.role-toggle {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.role-option {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  width: 100%;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--field-bg);
-  border: 1px solid var(--field-border);
-  cursor: pointer;
-  box-sizing: border-box;
-  transition: border-color 0.15s ease;
-}
-
-.role-option:has(input:checked) {
-  border-color: var(--gold-300);
-}
-
-.role-option input {
-  margin-top: 3px;
-  flex: 0 0 auto;
-}
-
-.role-option span {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex: 1 1 auto;
-  min-width: 0;
-  color: var(--paper);
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-.role-option span small {
-  display: block;
-  color: var(--paper-dim);
-  font-size: 0.78rem;
-  font-weight: 400;
-  white-space: normal;
-}
-
 .doc-type-checkboxes {
   display: flex;
   flex-direction: column;
@@ -6523,7 +6281,6 @@ html[data-theme="light"] .notif-group-title {
 }
 
 html[data-theme="light"] .profile-dropdown {
-
   background: #ffffff;
   border-color: #e4e8f0;
   box-shadow: 0 20px 50px rgba(20, 30, 60, 0.14);
