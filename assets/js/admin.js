@@ -1158,62 +1158,25 @@ function escapeHtml(str) {
 
 function showToast(type, message, options) {
   options = options || {};
-  const duration = options.duration || 3000;
+  const light = document.documentElement.getAttribute('data-theme') === 'light';
+  const tone = type === 'success' ? (light ? '#16794c' : '#3fb27f') : (light ? '#c4272c' : '#e5686c');
   let container = document.getElementById('toastContainer');
   if (!container) {
     container = document.createElement('div');
     container.id = 'toastContainer';
     document.body.appendChild(container);
   }
-
-  container.style.position = 'fixed';
-  container.style.top = '24px';
-  container.style.left = '50%';
-  container.style.right = 'auto';
-  container.style.transform = 'translateX(-50%)';
-  container.style.zIndex = '9999';
-  container.style.display = 'flex';
-  container.style.flexDirection = 'column';
-  container.style.alignItems = 'center';
-  container.style.gap = '10px';
-  container.style.pointerEvents = 'none';
-  container.style.margin = '0';
-  container.style.padding = '0';
+  container.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 32px);pointer-events:none;';
 
   const toast = document.createElement('div');
-  toast.style.display = 'flex';
-  toast.style.alignItems = 'center';
-  toast.style.justifyContent = 'center';
-  toast.style.textAlign = 'center';
-  toast.style.gap = '10px';
-  toast.style.maxWidth = '360px';
-  toast.style.padding = '10px 20px';
-  toast.style.borderRadius = '12px';
-  toast.style.fontFamily = "'Inter', sans-serif";
-  toast.style.fontSize = '0.86rem';
-  toast.style.fontWeight = '500';
-  toast.style.lineHeight = '1.4';
-  toast.style.boxShadow = '0 16px 40px rgba(0, 0, 0, 0.45)';
-  toast.style.pointerEvents = 'auto';
-  toast.style.opacity = '0';
-  toast.style.transform = 'translateY(-10px)';
-  toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+  toast.setAttribute('role', type === 'success' ? 'status' : 'alert');
+  toast.style.cssText = "display:flex;align-items:center;gap:12px;box-sizing:border-box;max-width:100%;min-height:48px;padding:8px 8px 8px 14px;border-radius:10px;font-family:'Manrope',sans-serif;font-size:13.5px;font-weight:500;line-height:1.4;pointer-events:auto;opacity:0;transition:opacity 0.2s ease;box-shadow:0 8px 24px rgba(0,0,0,0.25);";
+  toast.style.background = light ? '#ffffff' : '#1a1d23';
+  toast.style.color = light ? '#1f2838' : '#e3e6eb';
+  toast.style.border = '1px solid ' + (light ? '#dfe3ec' : '#2a2e36');
 
-  if (type === 'success') {
-    toast.style.background = '#12241b';
-    toast.style.border = '1px solid rgba(90, 199, 140, 0.4)';
-    toast.style.color = '#8fe0b4';
-  } else {
-    toast.style.background = 'rgba(214, 84, 84, 0.14)';
-    toast.style.border = '1px solid rgba(214, 84, 84, 0.35)';
-    toast.style.color = '#f4b6b6';
-  }
-
-  const iconMarkup = type === 'success'
-    ? '<svg viewBox="0 0 24 24" fill="none" style="width:19px;height:19px;flex:0 0 auto;"><path d="M4 12.5 L9.5 18 L20 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-    : '<svg viewBox="0 0 24 24" fill="none" style="width:19px;height:19px;flex:0 0 auto;"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 8V13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="16.2" r="1" fill="currentColor"/></svg>';
-
-  toast.innerHTML = iconMarkup + '<span>' + escapeHtml(message) + '</span>';
+  const path = type === 'success' ? 'M7.5 12.5l3 3 6-6.5' : 'M12 7.5v5.5M12 16.4v.1';
+  toast.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" style="width:20px;height:20px;flex:none;"><circle cx="12" cy="12" r="11" fill="' + tone + '"/><path d="' + path + '" stroke="' + (light ? '#ffffff' : '#10141a') + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="padding-right:8px;">' + escapeHtml(message) + '</span>';
 
   let hideTimer = null;
   let dismissed = false;
@@ -1222,26 +1185,15 @@ function showToast(type, message, options) {
     dismissed = true;
     clearTimeout(hideTimer);
     toast.style.opacity = '0';
-    toast.style.transform = 'translateY(-10px)';
     setTimeout(function () { toast.remove(); }, 200);
   }
 
   if (options.actionLabel) {
-    toast.style.maxWidth = '440px';
     const actionBtn = document.createElement('button');
     actionBtn.type = 'button';
     actionBtn.textContent = options.actionLabel;
-    actionBtn.style.flex = '0 0 auto';
-    actionBtn.style.marginLeft = '4px';
-    actionBtn.style.padding = '2px 0 2px 14px';
-    actionBtn.style.background = 'transparent';
-    actionBtn.style.border = 'none';
-    actionBtn.style.borderLeft = '1px solid currentColor';
-    actionBtn.style.color = 'inherit';
-    actionBtn.style.font = 'inherit';
-    actionBtn.style.fontWeight = '700';
-    actionBtn.style.textDecoration = 'underline';
-    actionBtn.style.cursor = 'pointer';
+    actionBtn.style.cssText = 'flex:none;padding:6px 12px;border:0;border-radius:7px;font:inherit;font-weight:700;cursor:pointer;color:inherit;';
+    actionBtn.style.background = light ? '#eef1f7' : '#2a2f39';
     actionBtn.addEventListener('click', function () {
       if (dismissed) return;
       dismiss();
@@ -1251,13 +1203,8 @@ function showToast(type, message, options) {
   }
 
   container.appendChild(toast);
-
-  requestAnimationFrame(function () {
-    toast.style.opacity = '1';
-    toast.style.transform = 'translateY(0)';
-  });
-
-  hideTimer = setTimeout(dismiss, duration);
+  requestAnimationFrame(function () { toast.style.opacity = '1'; });
+  hideTimer = setTimeout(dismiss, options.duration || 3000);
 
   return { dismiss: dismiss };
 }
@@ -1472,7 +1419,7 @@ if (editProfileForm) {
   }
 }
 
-(function () {
+(function() {
   var root = document.documentElement;
   var toggle = document.getElementById('themeToggle');
   if (!toggle) return;
@@ -1485,7 +1432,7 @@ if (editProfileForm) {
 
   reflect(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
 
-  toggle.addEventListener('click', function () {
+  toggle.addEventListener('click', function() {
     var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
     if (next === 'light') {
       root.setAttribute('data-theme', 'light');
@@ -1494,7 +1441,7 @@ if (editProfileForm) {
     }
     try {
       localStorage.setItem('urs_admin_theme', next);
-    } catch (e) { }
+    } catch (e) {}
     reflect(next);
   });
 })();

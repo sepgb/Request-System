@@ -17,18 +17,14 @@ $perPage = 50;
 $filterQ        = trim($_GET['q'] ?? '');
 $filterStatus   = trim($_GET['status'] ?? '');
 $filterDocument = trim($_GET['document'] ?? '');
-$filterPeriod   = trim($_GET['period'] ?? '');
 $page           = max(1, (int)($_GET['page'] ?? 1));
 
-$validStatuses = ['Pending', 'Processing', 'Ready for Pickup', 'Rejected', 'Cancelled'];
+$validStatuses = ['Pending', 'Ready for Pickup', 'Rejected', 'Cancelled'];
 if (!in_array($filterStatus, $validStatuses, true)) {
   $filterStatus = '';
 }
 if (!in_array($filterDocument, $docTypeOptions, true)) {
   $filterDocument = '';
-}
-if (!in_array($filterPeriod, ['today', 'week', 'month'], true)) {
-  $filterPeriod = '';
 }
 
 $where  = [];
@@ -55,14 +51,6 @@ if ($filterDocument !== '') {
   $params[] = $filterDocument;
   $types .= 's';
 }
-if ($filterPeriod === 'today') {
-  $where[] = 'date_requested >= CURDATE() AND date_requested < CURDATE() + INTERVAL 1 DAY';
-} elseif ($filterPeriod === 'week') {
-  $where[] = 'YEARWEEK(date_requested, 1) = YEARWEEK(CURDATE(), 1)';
-} elseif ($filterPeriod === 'month') {
-  $where[] = 'YEAR(date_requested) = YEAR(CURDATE()) AND MONTH(date_requested) = MONTH(CURDATE())';
-}
-
 $whereSql = $where ? ('WHERE ' . implode(' AND ', $where)) : '';
 
 if ($types !== '') {
@@ -86,16 +74,15 @@ $pageStmt->bind_param($pageTypes, ...array_merge($params, [$perPage, $offset]));
 $pageStmt->execute();
 $requests = $pageStmt->get_result();
 
-$isFiltering = ($filterQ !== '' || $filterStatus !== '' || $filterDocument !== '' || $filterPeriod !== '');
+$isFiltering = ($filterQ !== '' || $filterStatus !== '' || $filterDocument !== '');
 
 function filterUrl(array $overrides = []): string
 {
-  global $filterQ, $filterStatus, $filterDocument, $filterPeriod;
+  global $filterQ, $filterStatus, $filterDocument;
   $params = array_merge([
     'q'        => $filterQ,
     'status'   => $filterStatus,
     'document' => $filterDocument,
-    'period'   => $filterPeriod,
     'page'     => 1,
   ], $overrides);
   $params = array_filter($params, function ($v) {
@@ -178,7 +165,7 @@ $initialStatusFilter = $filterStatus;
           <div class="table-filters">
             <select name="status" id="filterStatus" aria-label="Filter by status">
               <option value="">All statuses</option>
-              <?php foreach (array_diff($validStatuses, ['Ready for Pickup']) as $st): ?>
+              <?php foreach (array_diff($validStatuses, ['Ready for Pickup', 'Cancelled']) as $st): ?>
                 <option value="<?php echo htmlspecialchars($st, ENT_QUOTES, 'UTF-8'); ?>" <?php echo $filterStatus === $st ? ' selected' : ''; ?>>
                   <?php echo htmlspecialchars($st); ?>
                 </option>
@@ -192,13 +179,6 @@ $initialStatusFilter = $filterStatus;
                   <?php echo htmlspecialchars($dt); ?>
                 </option>
               <?php endforeach; ?>
-            </select>
-
-            <select name="period" id="filterDatePeriod" aria-label="Filter by date">
-              <option value="">Any time</option>
-              <option value="today" <?php echo $filterPeriod === 'today' ? ' selected' : ''; ?>>Today</option>
-              <option value="week" <?php echo $filterPeriod === 'week' ? ' selected' : ''; ?>>This week</option>
-              <option value="month" <?php echo $filterPeriod === 'month' ? ' selected' : ''; ?>>This month</option>
             </select>
 
           </div>
@@ -412,7 +392,7 @@ $initialStatusFilter = $filterStatus;
                         data-id="<?php echo $r['id']; ?>"
                         aria-label="Status for <?php echo htmlspecialchars($r['reference_no']); ?>">
                         <?php foreach (
-                          ['Pending', 'Processing', 'Ready for Pickup', 'Rejected']
+                          ['Pending', 'Ready for Pickup', 'Rejected']
                           as $s
                         ): ?>
                           <option
