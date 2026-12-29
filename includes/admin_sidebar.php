@@ -44,7 +44,7 @@ $sidebarAllActive = $currentAdminPage === 'dashboard.php' && empty($isFiltering)
                     <path d="M15.5 8.5a2.8 2.8 0 1 0 0-5.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
                     <path d="M17.5 13.6c2.2.5 3.7 2.3 3.7 5.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
                 </svg>
-                <span>Manage Admins</span>
+                <span>Manage admins</span>
             </a>
         <?php endif; ?>
     </nav>
@@ -57,11 +57,19 @@ $sidebarAllActive = $currentAdminPage === 'dashboard.php' && empty($isFiltering)
         <a href="dashboard.php"
             class="sidebar-link sidebar-status-link<?php echo $sidebarAllActive ? ' active' : ''; ?>"
             data-status="">
-            <span>All requests</span>
+            <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6" />
+                <path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Pending requests</span>
             <span class="sidebar-count sidebar-count-all" id="count-all"><?php echo $sidebarTotal; ?></span>
         </a>
         <a href="claim_schedule.php" class="sidebar-link<?php echo $currentAdminPage === 'claim_schedule.php' ? ' active' : ''; ?>">
-            <span>Claim Schedule</span>
+            <svg viewBox="0 0 24 24" fill="none">
+                <rect x="4" y="5.5" width="16" height="15" rx="2.5" stroke="currentColor" stroke-width="1.6" />
+                <path d="M8 3.5v4M16 3.5v4M4 10.5h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Claim schedule</span>
         </a>
     </nav>
 </aside>

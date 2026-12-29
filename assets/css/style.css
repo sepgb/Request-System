@@ -7313,3 +7313,19 @@ html[data-theme="light"] .status-select-trigger.status-select-pending::before {
   border: 0;
   background: #f26a21;
 }
+
+.status-select-wrapper .status-select-trigger.status-select-rejected,
+html[data-theme="light"] .status-select-wrapper .status-select-trigger.status-select-rejected {
+  color: #ff6b81;
+}
+
+html[data-theme="light"] .status-select-wrapper .status-select-trigger.status-select-rejected {
+  color: #be123c;
+}
+
+.status-select-wrapper .status-select-trigger.status-select-rejected::before,
+.status-select-option[data-value="Rejected"]::before,
+html[data-theme="light"] .status-select-wrapper .status-select-trigger.status-select-rejected::before,
+html[data-theme="light"] .status-select-option[data-value="Rejected"]::before {
+  background: #e11d48;
+}
