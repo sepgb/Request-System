@@ -7210,7 +7210,8 @@ html[data-theme="light"] .schedule-page {
   background: color-mix(in srgb, var(--cs-accent) 9%, transparent);
 }
 
-.cs-row[data-status="Pending"] {
+.cs-row[data-status="Pending"],
+.cs-row[data-status="Ready for Pickup"] {
   cursor: pointer;
   user-select: none;
 }

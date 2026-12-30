@@ -15,7 +15,7 @@ $today = date('Y-m-d');
 $tomorrow = date('Y-m-d', strtotime('+1 day'));
 
 $scheduleRes = $conn->query("
-    SELECT id, reference_no, student_number, full_name, document_type, year_level, semester, request_status, claim_date
+    SELECT id, reference_no, student_number, full_name, document_type, year_level, semester, request_status, claim_date, date_requested, purpose
     FROM requests
     WHERE claim_date IS NOT NULL
       AND request_status IN ('Pending', 'Processing', 'Ready for Pickup'){$scopeAnd}
@@ -104,6 +104,14 @@ function dayName(string $date, string $today, string $tomorrow): string
                                     data-id="<?php echo (int)$r['id']; ?>"
                                     data-reference="<?php echo esc($r['reference_no']); ?>"
                                     data-status="<?php echo esc($r['request_status']); ?>"
+                                    data-full-name="<?php echo esc($r['full_name']); ?>"
+                                    data-student-no="<?php echo esc($r['student_number']); ?>"
+                                    data-document="<?php echo esc($r['document_type']); ?>"
+                                    data-year-level="<?php echo esc($r['year_level']); ?>"
+                                    data-semester="<?php echo esc($r['semester']); ?>"
+                                    data-purpose="<?php echo esc($r['purpose']); ?>"
+                                    data-claim-date="<?php echo date('M d, Y', strtotime($r['claim_date'])); ?>"
+                                    data-date-requested="<?php echo $r['date_requested'] ? date('M d, Y g:i A', strtotime($r['date_requested'])) : ''; ?>"
                                     data-week="<?php echo $date >= $weekStart && $date < $nextStart ? 'this' : ($date >= $nextStart && $date < $nextEnd ? 'next' : ''); ?>"
                                     data-past="<?php echo $date < $today ? '1' : '0'; ?>"
                                     data-search="<?php echo esc(strtolower($r['full_name'] . ' ' . $r['student_number'] . ' ' . $r['reference_no'])); ?>">
@@ -134,6 +142,8 @@ function dayName(string $date, string $today, string $tomorrow): string
             </main>
         </div>
     </div>
+
+    <?php include __DIR__ . '/../includes/request_details_modal.php'; ?>
 
     <div class="modal-overlay" id="claimModalOverlay" hidden>
         <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="claimModalTitle">
@@ -219,9 +229,56 @@ function dayName(string $date, string $today, string $tomorrow): string
 
             page.addEventListener('dblclick', function(e) {
                 var row = e.target.closest('.cs-row');
-                if (!row || row.dataset.status !== 'Pending' || e.target.closest('button')) return;
+                if (!row || e.target.closest('button')) return;
+                if (row.dataset.status === 'Ready for Pickup') {
+                    openDetails(row);
+                    return;
+                }
+                if (row.dataset.status !== 'Pending') return;
                 window.location.href = 'dashboard.php?highlight=' + encodeURIComponent(row.dataset.reference);
             });
+
+            var popup = document.getElementById('requestDetailsOverlay');
+            var openRow = null;
+
+            function put(id, value) {
+                var el = document.getElementById(id);
+                if (el) el.textContent = value || '\u2014';
+            }
+
+            function openDetails(row) {
+                var d = row.dataset;
+                if (!popup) {
+                    showToast('error', 'includes/request_details_modal.php is missing.');
+                    return;
+                }
+                openRow = row;
+                put('requestDetailsTitle', d.reference);
+                put('rdDateRequested', d.dateRequested);
+                put('rdStudentNo', d.studentNo);
+                put('rdName', d.fullName);
+                put('rdDocument', d.document);
+                put('rdYearLevel', d.yearLevel);
+                put('rdSemester', d.semester);
+                put('rdPurpose', d.purpose);
+                put('rdClaimDate', d.claimDate);
+                put('rdStatus', d.status);
+                document.getElementById('rdStatus').className = 'request-details-value status-select-ready-for-pickup';
+                document.getElementById('rdPurposeRow').hidden = !d.purpose;
+                var claim = document.getElementById('rdMarkClaimed');
+                if (claim) claim.hidden = false;
+                popup.hidden = false;
+            }
+
+            if (popup) {
+                popup.addEventListener('click', function(e) {
+                    if (e.target === popup || e.target.closest('#requestDetailsClose')) popup.hidden = true;
+                    if (e.target.closest('#rdMarkClaimed') && openRow) {
+                        popup.hidden = true;
+                        openRow.querySelector('.schedule-claim').click();
+                    }
+                });
+            }
 
             search.addEventListener('input', refresh);
 

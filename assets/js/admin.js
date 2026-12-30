@@ -551,7 +551,8 @@ document.addEventListener('DOMContentLoaded', function () {
   function openRequestDetails(row) {
     const cells = row.querySelectorAll('td');
     const select = row.querySelector('.status-select');
-    const status = select ? select.value : (cells[7] ? cells[7].textContent.trim() : '');
+    const data = row.dataset;
+    const status = select ? select.value : (data.status || (cells[7] ? cells[7].textContent.trim() : ''));
     const statusClass = 'status-select-' + status.toLowerCase().replace(/ /g, '-');
     const id = row.id.replace('row-', '');
     const reference = row.dataset.reference || '';
@@ -561,12 +562,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (rdTitle) rdTitle.textContent = reference;
     if (rdDateRequested) rdDateRequested.textContent = row.dataset.dateRequested || '\u2014';
-    if (rdStudentNo) rdStudentNo.textContent = cells[1] ? cells[1].textContent.trim() : '';
+    if (rdStudentNo) rdStudentNo.textContent = cells[1] ? cells[1].textContent.trim() : (data.studentNo || '');
     if (rdName) rdName.textContent = fullName;
-    if (rdDocument) rdDocument.textContent = cells[3] ? cells[3].textContent.trim() : '';
-    if (rdYearLevel) rdYearLevel.textContent = cells[4] ? cells[4].textContent.trim() : '';
-    if (rdSemester) rdSemester.textContent = cells[5] ? cells[5].textContent.trim() : '';
-    if (rdClaimDate) rdClaimDate.textContent = cells[6] ? cells[6].textContent.trim() : '';
+    if (rdDocument) rdDocument.textContent = cells[3] ? cells[3].textContent.trim() : (data.document || '');
+    if (rdYearLevel) rdYearLevel.textContent = cells[4] ? cells[4].textContent.trim() : (data.yearLevel || '');
+    if (rdSemester) rdSemester.textContent = cells[5] ? cells[5].textContent.trim() : (data.semester || '');
+    if (rdClaimDate) rdClaimDate.textContent = cells[6] ? cells[6].textContent.trim() : (data.claimDate || '');
     if (rdStatus) {
       rdStatus.textContent = status;
       rdStatus.className = 'request-details-value ' + statusClass;
@@ -585,6 +586,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (requestDetailsOverlay) requestDetailsOverlay.hidden = false;
   }
+
+  window.openRequestDetails = openRequestDetails;
 
   function closeRequestDetails() {
     currentDetailsRequest = null;
@@ -1419,7 +1422,7 @@ if (editProfileForm) {
   }
 }
 
-(function () {
+(function() {
   var root = document.documentElement;
   var toggle = document.getElementById('themeToggle');
   if (!toggle) return;
@@ -1432,7 +1435,7 @@ if (editProfileForm) {
 
   reflect(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
 
-  toggle.addEventListener('click', function () {
+  toggle.addEventListener('click', function() {
     var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
     if (next === 'light') {
       root.setAttribute('data-theme', 'light');
@@ -1441,7 +1444,7 @@ if (editProfileForm) {
     }
     try {
       localStorage.setItem('urs_admin_theme', next);
-    } catch (e) { }
+    } catch (e) {}
     reflect(next);
   });
 })();
