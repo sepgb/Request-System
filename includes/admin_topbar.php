@@ -87,50 +87,6 @@ function renderActivityItem(array $a): void
 ?>
 <header class="admin-topbar">
     <div class="topbar-status-row">
-        <a href="dashboard.php"
-            class="topbar-link"
-            data-status="">
-            <svg viewBox="0 0 24 24" fill="none">
-                <rect
-                    x="3.5"
-                    y="3.5"
-                    width="7"
-                    height="7"
-                    rx="1.5"
-                    stroke="currentColor"
-                    stroke-width="1.5" />
-
-                <rect
-                    x="13.5"
-                    y="3.5"
-                    width="7"
-                    height="7"
-                    rx="1.5"
-                    stroke="currentColor"
-                    stroke-width="1.5" />
-
-                <rect
-                    x="3.5"
-                    y="13.5"
-                    width="7"
-                    height="7"
-                    rx="1.5"
-                    stroke="currentColor"
-                    stroke-width="1.5" />
-
-                <rect
-                    x="13.5"
-                    y="13.5"
-                    width="7"
-                    height="7"
-                    rx="1.5"
-                    stroke="currentColor"
-                    stroke-width="1.5" />
-            </svg>
-
-            <span>Admin Dashboard</span>
-        </a>
-
         <button type="button" class="theme-toggle" id="themeToggle" role="switch"
             aria-checked="false" aria-label="Switch to light mode" title="Toggle light / dark mode">
             <svg class="theme-toggle-icon theme-toggle-icon-sun" viewBox="0 0 24 24" fill="none">

@@ -217,6 +217,12 @@ function dayName(string $date, string $today, string $tomorrow): string
                 }
             });
 
+            page.addEventListener('dblclick', function(e) {
+                var row = e.target.closest('.cs-row');
+                if (!row || row.dataset.status !== 'Pending' || e.target.closest('button')) return;
+                window.location.href = 'dashboard.php?highlight=' + encodeURIComponent(row.dataset.reference);
+            });
+
             search.addEventListener('input', refresh);
 
             document.addEventListener('keydown', function(e) {

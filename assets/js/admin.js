@@ -1115,7 +1115,7 @@ if (notifDeleteConfirm) {
     row.classList.add('row-highlight');
     setTimeout(function () {
       row.classList.remove('row-highlight');
-    }, 4000);
+    }, 3000);
   }
 
   params.delete('highlight');
@@ -1419,7 +1419,7 @@ if (editProfileForm) {
   }
 }
 
-(function() {
+(function () {
   var root = document.documentElement;
   var toggle = document.getElementById('themeToggle');
   if (!toggle) return;
@@ -1432,7 +1432,7 @@ if (editProfileForm) {
 
   reflect(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
 
-  toggle.addEventListener('click', function() {
+  toggle.addEventListener('click', function () {
     var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
     if (next === 'light') {
       root.setAttribute('data-theme', 'light');
@@ -1441,7 +1441,7 @@ if (editProfileForm) {
     }
     try {
       localStorage.setItem('urs_admin_theme', next);
-    } catch (e) {}
+    } catch (e) { }
     reflect(next);
   });
 })();

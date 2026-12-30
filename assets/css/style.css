@@ -7198,12 +7198,21 @@ html[data-theme="light"] .schedule-page {
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.5fr) 130px 120px 116px;
   align-items: center;
   gap: 24px;
-  padding: 18px 0;
+  padding: 18px 12px;
   border-top: 1px solid var(--cs-line);
 }
 
 .cs-row.cs-off {
   display: none;
+}
+
+.cs-row:hover {
+  background: color-mix(in srgb, var(--cs-accent) 9%, transparent);
+}
+
+.cs-row[data-status="Pending"] {
+  cursor: pointer;
+  user-select: none;
 }
 
 .cs-who,
@@ -7328,4 +7337,8 @@ html[data-theme="light"] .status-select-wrapper .status-select-trigger.status-se
 html[data-theme="light"] .status-select-wrapper .status-select-trigger.status-select-rejected::before,
 html[data-theme="light"] .status-select-option[data-value="Rejected"]::before {
   background: #e11d48;
+}
+
+#themeToggle {
+  margin-left: auto;
 }

@@ -62,7 +62,6 @@ $sidebarAllActive = $currentAdminPage === 'dashboard.php' && empty($isFiltering)
                 <path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
             <span>Pending requests</span>
-            <span class="sidebar-count sidebar-count-all" id="count-all"><?php echo $sidebarTotal; ?></span>
         </a>
         <a href="claim_schedule.php" class="sidebar-link<?php echo $currentAdminPage === 'claim_schedule.php' ? ' active' : ''; ?>">
             <svg viewBox="0 0 24 24" fill="none">
